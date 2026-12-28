@@ -29,6 +29,12 @@ curl --fail-with-body "$WORKBENCH_URL/v1/workbench/episodes" \
 
 A successful response is HTTP 202 with id, status and url. Give the owner that URL. It shows progress and opens the player when ready. The machine token grants no read access. Minutes must be an integer from 5 through 20 and is an approximate target. Direction and video are optional. Specify direction explicitly for API submissions since device preferences stay in the browser.
 
+### Submitting from an agent
+
+Use `python3 tools/frequency/submit.py "Topic or URL" --minutes 10 --video` with EPISODE_SUBMIT_TOKEN in the agent’s secret store. The command returns the private playback URL. Omit --video for audio alone. Use --direction to set the angle.
+
+In the connected Codex Cloud environment, use `python3 tools/frequency/submit.py --cloud-job "Topic or URL" --minutes 10 --video`. This route requires google-auth, requests, the configured Google Cloud identity, and access to run the frequency-submit job in us-central1. The job reads its own submission secret. Its environment override BRIEF holds the request JSON. Keep sensitive information out of the brief. Do not grant agents Cloud Run administration or personal site gateway access. Use the individual submission keys above for external clients.
+
 ## Development
 
 Use the authenticated Workbench proxy for both pilot assets and production requests. Browser calls use the same-origin Workbench proxy. From jazz-api, run `go test ./...`. Set TRUMPETS_TEST_DATABASE_URL to a disposable PostgreSQL database and run `go test -run TestEpisode -v .` with FFmpeg and DejaVu fonts installed to exercise the background job with fake provider responses.

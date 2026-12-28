@@ -37,10 +37,17 @@ func TestEpisodeProduction(t *testing.T) {
 			json.NewDecoder(req.Body).Decode(&input)
 			part := map[string]any{"type": "text", "text": "notes"}
 			if input["tools"] != nil {
+				if input["output_config"] != nil {
+					t.Error("research requires citations, not structured output")
+				}
 				if cite {
 					part["citations"] = []episodeSource{{"A", "https://one.test/"}, {"B", "https://two.test/"}, {"bad", "javascript:alert(0)"}}
 				}
 			} else {
+				config, ok := input["output_config"].(map[string]any)
+				if !ok || config["format"].(map[string]any)["type"] != "json_schema" {
+					t.Error("missing script schema")
+				}
 				chapter := episodeChapter{Title: "Origins", Text: strings.Repeat("word ", 350)}
 				data, _ := json.Marshal(episode{Title: "Title", Chapters: []episodeChapter{chapter, chapter}})
 				part["text"] = string(data)
