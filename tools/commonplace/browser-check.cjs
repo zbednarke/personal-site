@@ -109,12 +109,15 @@ function discordFixtureDir() {
 (async () => {
   let browser, glBrowser;
   try {
-    for (let i = 0; i < 200; i++) {
+    // The browser job can start with a cold Go build cache.
+    const deadline = Date.now() + 180_000;
+    for (;;) {
       try {
         const r = await fetch(base + "/commonplace/");
         if (r.ok) break;
       } catch {}
       if (child.exitCode !== null) throw Error(logs);
+      if (Date.now() >= deadline) throw Error("Commonplace preview did not start within 3 minutes\n" + logs);
       await new Promise((r) => setTimeout(r, 150));
     }
     const { bundleId } = await seed();
