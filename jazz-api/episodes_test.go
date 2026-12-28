@@ -43,13 +43,18 @@ func TestEpisodeProduction(t *testing.T) {
 				if cite {
 					part["citations"] = []episodeSource{{"A", "https://one.test/"}, {"B", "https://two.test/"}, {"bad", "javascript:alert(0)"}}
 				}
+			} else if strings.HasPrefix(input["system"].(string), "Complete chapter 2") {
+				if input["output_config"] != nil {
+					t.Error("repair should be plain narration")
+				}
+				part["text"] = strings.Repeat("repaired ", 190)
 			} else {
 				config, ok := input["output_config"].(map[string]any)
 				if !ok || config["format"].(map[string]any)["type"] != "json_schema" {
 					t.Error("missing script schema")
 				}
-				chapter := episodeChapter{Title: "Origins", Text: strings.Repeat("word ", 350)}
-				data, _ := json.Marshal(episode{Title: "Title", Chapters: []episodeChapter{chapter, chapter}})
+				chapter := episodeChapter{Title: "Origins", Text: strings.Repeat("word ", 190)}
+				data, _ := json.Marshal(map[string]any{"title": "Title", "summary": "Summary", "chapter1": chapter, "chapter2": episodeChapter{Title: "Second"}, "chapter3": chapter, "chapter4": chapter})
 				part["text"] = string(data)
 			}
 			result = map[string]any{"stop_reason": "end_turn", "content": []any{part}, "usage": map[string]any{"output_tokens": 210}}
@@ -111,7 +116,7 @@ func TestEpisodeProduction(t *testing.T) {
 		if err = json.NewDecoder(r.Body).Decode(&list); err != nil || len(list) == 0 || list[0].Status != status {
 			t.Fatalf("library %v %v", list, err)
 		}
-		if status == "ready" && (!list[0].Episode.Video || len(list[0].Episode.Sources) != 2 || list[0].Episode.Duration != 3 || list[0].Episode.Chapters[1].Start != 1.5) {
+		if status == "ready" && (!strings.HasPrefix(list[0].Episode.Chapters[1].Text, "repaired ") || !list[0].Episode.Video || len(list[0].Episode.Sources) != 2 || list[0].Episode.Duration != 6 || list[0].Episode.Chapters[1].Start != 1.5) {
 			t.Fatal("bad episode")
 		}
 	}
@@ -121,4 +126,28 @@ func TestEpisodeProduction(t *testing.T) {
 	h.call("POST", episodesPath, brief, 202)
 	h.app.wb.runs.Wait()
 	check("failed")
+}
+
+func TestEpisodeChapterCount(t *testing.T) {
+	for _, minutes := range []int{5, 7, 10, 15, 20} {
+		count := (minutes+1)/2 + 1
+		required := episodeFormat(count)["schema"].(map[string]any)["required"].([]string)
+		if len(required) != count+2 {
+			t.Fatal(required)
+		}
+		doc := map[string]any{"title": "Episode", "summary": "Summary"}
+		for i := 1; i <= count; i++ {
+			doc[fmt.Sprintf("chapter%d", i)] = map[string]string{"title": fmt.Sprint(i), "text": "A paragraph."}
+		}
+		var e episode
+		raw, _ := json.Marshal(doc)
+		if err := parseEpisodeScript(string(raw), count, &e); err != nil || e.Chapters[count-1].Title != fmt.Sprint(count) {
+			t.Fatal(err)
+		}
+		delete(doc, "chapter2")
+		raw, _ = json.Marshal(doc)
+		if parseEpisodeScript(string(raw), count, &e) == nil {
+			t.Fatal("missing chapter accepted")
+		}
+	}
 }

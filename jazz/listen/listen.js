@@ -198,7 +198,12 @@ function choose(item){
 }
 function renderLibrary(){
   $('#episodes').replaceChildren();
+  // Hide failed duplicates once the same brief has been resubmitted.
+  const newer=new Set();
   for(const item of library){
+    const key=JSON.stringify(item.brief);
+    if(item.status==='failed'&&newer.has(key))continue;
+    newer.add(key);
     const ready=item.status==='ready';
     const row=create(ready?'button':'div',null,'row');
     row.append(create('span',item.episode?.title||item.brief.topic),create('small',ready?time(item.episode.duration):item.problem||item.status));
