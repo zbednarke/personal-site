@@ -70,12 +70,13 @@ func loadWorkbenchConfig() wbConfig {
 }
 
 type workbench struct {
-	cfg      wbConfig
-	hub      *wbHub
-	llm      *anthropic.Client // nil when no key is configured
-	github   *wbGitHub
-	push     wbPusher
-	instance string
+	episodeHTTP *http.Client
+	cfg         wbConfig
+	hub         *wbHub
+	llm         *anthropic.Client // nil when no key is configured
+	github      *wbGitHub
+	push        wbPusher
+	instance    string
 	// pollEvery bounds how long a stream waits without a notification before
 	// it re-reads the log (a safety net under LISTEN/NOTIFY).
 	pollEvery time.Duration

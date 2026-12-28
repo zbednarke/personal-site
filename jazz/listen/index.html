@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Frequency · Zach Bednarke</title>
+<link rel="stylesheet" href="style.css">
+<script src="listen.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="logo" href="./"><svg width="38" height="38" viewBox="0 0 38 38" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M3 17v4m8-11v18M19 3v32M27 9v20m8-14v8"/></svg>Frequency</a>
+<nav><button data-open="library"><i data-icon="books"></i>Library</button>
+<button data-open="agents"><i data-icon="code"></i>Agents</button>
+<button data-open="channel"><i data-icon="settings"></i>Channel</button></nav>
+<button class="primary" id="new" data-open="create"><i data-icon="plus"></i>New episode</button>
+</div></header>
+<main class="wrap">
+<div id="notice" hidden></div>
+<section class="player" aria-label="Episode player">
+<img id="cover" src="/workbench/api/v1/workbench/episodes/pilot/cover.jpg" alt="A mechanical quadruped leaping over a wireframe landscape">
+<div class="details">
+<div class="meta"><span id="number"></span><span id="runtime"></span></div>
+<h1 id="title"></h1>
+<p id="summary"></p>
+<audio id="audio" preload="metadata"></audio>
+<div id="timeline"><canvas></canvas><input id="seek" aria-label="Seek" type="range" step="0.1" min="0" value="0"></div>
+<div class="clock"><span id="elapsed">0:00</span><span id="end"></span></div>
+<div class="actions">
+<button id="back" aria-label="Back 15 seconds" data-icon="back"></button>
+<button id="play" aria-label="Play" data-icon="play"></button>
+<button id="skip" aria-label="Forward 15 seconds" data-icon="skip"></button>
+<button id="speed" title="Playback speed">1×</button>
+<button data-open="export" title="Download episode" aria-label="Download episode" data-icon="download"></button>
+<button id="share" title="Share private link" aria-label="Share private link" data-icon="share"></button>
+</div>
+</div>
+</section>
+<div class="tabs"><button data-tab="chapters">Chapters</button><button data-tab="transcript">Transcript</button><button data-tab="sources">Sources</button></div>
+<div id="panel"></div>
+<footer><a href="/jazz/">← The Jazz Project</a><span>AI narration · Private channel</span></footer>
+</main>
+<dialog id="export"><h2>Download episode</h2>
+<a class="row" id="download" download="Frequency.mp3">Audio · MP3</a>
+<a class="row" id="video" download="Frequency.mp4">Chapter video · MP4</a>
+<p id="videoMessage"></p>
+</dialog>
+<dialog id="create"><form>
+<h2>New episode</h2>
+<label>Topic or link<textarea id="topic" required maxlength="1600" placeholder="A person, question, article or X profile…" rows="4"></textarea></label>
+<label>Target length<select id="length"><option>5 minutes</option><option selected>10 minutes</option><option>15 minutes</option><option>20 minutes</option></select></label>
+<label>Direction<textarea id="direction" maxlength="800" rows="3" placeholder="What should the narrator dig into?"></textarea></label>
+<label class="check"><input type="checkbox" id="includeVideo"> Include an MP4 with chapter titles</label>
+<p>Uses web research and AI narration. You can leave while it runs. Up to three requests per 24 hours.</p>
+<p role="alert"></p><button class="primary">Create episode</button>
+</form></dialog>
+<dialog id="channel"><form><h2>Channel settings</h2><p>Start each new brief on this device with your preferred length and storytelling style.</p>
+<label>Default length<select id="defaultLength"><option>5 minutes</option><option selected>10 minutes</option><option>15 minutes</option><option>20 minutes</option></select></label>
+<label>How should your channel sound?<textarea id="style" rows="5" maxlength="800"></textarea></label>
+<button class="primary">Save preferences</button></form></dialog>
+<dialog id="library"><h2>Library</h2><p id="status" role="status"></p><div id="episodes"></div></dialog>
+<dialog id="agents"><h2>Agent access</h2>
+<p>Give a signed-in agent a link to a prefilled brief. Review it here before starting production.</p>
+<label>Topic or link<input id="seed" placeholder="Erwin Coumans and Bullet Physics"></label>
+<button class="primary" id="copy">Copy brief link</button>
+<h3>Automatic requests</h3>
+<p>Agents with the Workbench service URL and a submission token can create episodes directly. Store both in the agent’s secret settings. The token only allows submissions.</p>
+<form id="keyForm"><label>Agent name<input id="agentName" placeholder="Claude" required maxlength="60"></label><button class="primary">Create submission key</button></form>
+<label id="once" hidden>Copy now and save as EPISODE_SUBMIT_TOKEN. This key is shown once.<input id="secret" readonly autocomplete="off"></label>
+<div id="keys"></div><p id="keyError" role="alert"></p>
+<pre id="example"></pre><button id="copyCode">Copy API example</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

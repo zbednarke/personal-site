@@ -508,6 +508,7 @@ func (app *application) routes() http.Handler {
 	mux.HandleFunc("GET /healthz", app.health)
 	if app.wb != nil {
 		app.workbenchRoutes(mux)
+		app.episodeRoutes(mux)
 		app.fixListWorkbenchRoutes(mux)
 	}
 	if app.wbOnly {

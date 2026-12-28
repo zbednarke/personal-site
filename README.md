@@ -158,3 +158,7 @@ Database-backed Go tests run when `TRUMPETS_TEST_DATABASE_URL` /
 (`.github/workflows/trumpets-tests.yml`) runs all of the above on every pull
 request and push to `main`, plus the trumpet adapter and browser checks and the
 Commonplace browser check (`tools/commonplace/browser-check.cjs`, fictional data).
+
+## Frequency
+
+[Frequency](docs/frequency.md) at `/jazz/listen/` is a private audio channel with a playable pilot, research and narration jobs, optional MP4 export and an agent submission API.
