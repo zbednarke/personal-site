@@ -7,7 +7,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/jazz-ap
 
 FROM debian:trixie-slim AS runtime-base
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates ffmpeg fonts-dejavu-core zlib1g \
+    && apt-get install -y --no-install-recommends ca-certificates ffmpeg fonts-dejavu-core libzstd1 zlib1g \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.7+dfsg-1+deb13u1' \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 65532 --no-create-home app
 USER 65532:65532
