@@ -129,10 +129,26 @@ jobs:
           echo "backup=$backup" >> "$GITHUB_OUTPUT"
       - name: Back up the database before migrations
         if: steps.plan.outputs.api == 'true' && vars.JAZZ_CLOUD_SQL_INSTANCE != '' && steps.database.outputs.backup == 'true'
-        run: >-
-          gcloud sql backups create --project "$RUN_PROJECT"
-          --instance "${{ vars.JAZZ_CLOUD_SQL_INSTANCE }}"
-          --description "Before deploy ${{ steps.commit.outputs.sha }}"
+        # Cloud SQL runs one operation per instance at a time and answers 409
+        # while another one (an automatic backup, maintenance) is in progress.
+        # Wait for it instead of failing the release; any other error still fails.
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if out=$(gcloud sql backups create --project "$RUN_PROJECT" \
+                --instance "${{ vars.JAZZ_CLOUD_SQL_INSTANCE }}" \
+                --description "Before deploy ${{ steps.commit.outputs.sha }}" 2>&1); then
+              echo "$out"
+              exit 0
+            fi
+            echo "$out"
+            if ! grep -q 'HTTPError 409' <<<"$out"; then
+              exit 1
+            fi
+            echo "Another Cloud SQL operation is in progress (attempt $attempt of 10); waiting 30s."
+            sleep 30
+          done
+          echo "::error::Cloud SQL stayed busy for five minutes, so the pre-migration backup was not taken."
+          exit 1
       - name: Deploy the API
         if: steps.plan.outputs.api == 'true'
         env:

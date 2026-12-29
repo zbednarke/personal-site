@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache-dependency-path: |
             jazz-api/go.sum
             deploy/caddy-runtime/go.sum
@@ -44,4 +44,7 @@ jobs:
       - name: Audit film-service Python dependencies
         run: |
           python -m pip install pip-audit==2.10.1
-          python -m pip_audit --requirement tools/highlight/requirements.txt --vulnerability-service pypi
+          # CVE-2026-137940 (Pillow ImageMath integer divide/modulo crash) has no
+          # fixed Pillow release yet, and tools/highlight never uses ImageMath.
+          # Drop this ignore once Pillow ships a fix and the pin moves to it.
+          python -m pip_audit --requirement tools/highlight/requirements.txt --vulnerability-service pypi --ignore-vuln CVE-2026-137940

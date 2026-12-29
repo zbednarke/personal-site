@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache-dependency-path: deploy/caddy-runtime/go.sum
       - name: Test proxy rollback and one-time reboot safeguards
         run: |
@@ -80,11 +80,11 @@ jobs:
               raise SystemExit('No unique live proxy receipt')
           report = json.loads(records[0])
           build = report['caddy_build']
-          if build.get('go_version') != 'go1.27.4' or build.get('source_commit') != os.environ['GITHUB_SHA'] or build.get('source_modified'):
+          if build.get('go_version') != 'go1.27.5' or build.get('source_commit') != os.environ['GITHUB_SHA'] or build.get('source_modified'):
               raise SystemExit('Patched proxy compiler/source not verified')
           if report['caddy_integrity'].get('matches_managed_build') is not True or not all(report['services_active'].values()):
               raise SystemExit('Installed proxy integrity or service health not verified')
-          print('Verified Go 1.27.4 proxy from ' + build['source_commit'])
+          print('Verified Go 1.27.5 proxy from ' + build['source_commit'])
           PYCODE
           gcloud compute ssh actual-server --project actual-budget-zb --zone us-west1-a --tunnel-through-iap --quiet \
             --command 'sudo python3 /usr/local/libexec/site-security/verify-jazz-auth.py >/dev/null 2>&1 && echo PRIVATE_ROUTES_VERIFIED'
